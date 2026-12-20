@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кровь, пот и полигоны — Спецпроект о переработках и увольнениях в геймдеве</title>
+
+  <!-- Google Fonts: Lora (заголовки) и Inter (текст и интерфейс) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F4',
+            ink: '#1C1F24',
+            obsidian: '#131518',
+            charcoal: '#1C1F24',
+            tealAccent: '#1A6B68',
+            carmine: '#C83E37',
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F4;
+      color: #1C1F24;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-editorial {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    /* Буквица в начале глав */
+    .dropcap::first-letter {
+      font-family: 'Lora', Georgia, serif;
+      float: left;
+      font-size: 3.6rem;
+      line-height: 0.85;
+      padding-top: 0.25rem;
+      padding-right: 0.6rem;
+      font-weight: 700;
+      color: #C83E37;
+    }
+
+    /* Анимация появления блоков при прокрутке */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D Flip-карточки */
+    .flip-card {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Анимация звуковой волны в аудио-риле */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      transform-origin: bottom;
+      transition: transform 0.2s ease;
+    }
+    .playing .wave-bar {
+      animation: wavePulse 0.85s ease-in-out infinite;
+    }
+
+    /* Полоса прокрутки */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #131518;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3A3F47;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C83E37;
+    }
+  </style>
+</head>
+<body class="selection:bg-carmine/20 selection:text-ink">
+
+  <!-- =========================================================
+       ФИКСИРОВАННАЯ ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ С ПРОГРЕСС-БАРОМ
+       ========================================================= -->
+  <header id="sticky-bar" class="fixed top-0 left-0 right-0 z-50 bg-obsidian/95 backdrop-blur-md text-paper border-b border-white/10 transform -translate-y-full transition-transform duration-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-carmine shrink-0"></span>
+        <span class="font-editorial font-semibold text-sm sm:text-base truncate">Кровь, пот и полигоны</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-paper/70" aria-label="Главы">
+        <a href="#ch1" data-nav="ch1" class="nav-link px-3 py-1.5 rounded-full transition-colors hover:text-white">I. Бизнес-модель</a>
+        <a href="#ch2" data-nav="ch2" class="nav-link px-3 py-1.5 rounded-full transition-colors hover:text-white">II. Неделя кранча</a>
+        <a href="#ch3" data-nav="ch3" class="nav-link px-3 py-1.5 rounded-full transition-colors hover:text-white">III. Голоса</a>
+        <a href="#ch4" data-nav="ch4" class="nav-link px-3 py-1.5 rounded-full transition-colors hover:text-white">IV. Увольнения</a>
+        <a href="#ch5" data-nav="ch5" class="nav-link px-3 py-1.5 rounded-full transition-colors hover:text-white">V. Без боли</a>
+      </nav>
+
+      <div class="text-xs text-paper/65 font-mono shrink-0" id="read-percent">0%</div>
+    </div>
+    <div class="w-full h-[3px] bg-white/10">
+      <div id="progress-bar" class="h-full w-0 bg-gradient-to-r from-tealAccent to-carmine transition-all duration-75"></div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       ОБЛОЖКА (HERO-COVER С РЕАЛЬНОЙ ФОТОГРАФИЕЙ UNSPLASH)
+       ========================================================= -->
+  <section id="top" class="relative min-h-screen flex flex-col justify-between bg-obsidian text-paper overflow-hidden">
+    <!-- Фоновая фотография с затемняющим градиентом -->
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1800&q=85"
+        alt="Монитор с кодом в тёмном офисе ночью"
+        class="w-full h-full object-cover object-center opacity-45"
+        onerror="this.src='https://placehold.co/1800x1000/131518/FAF8F4?text=Night+Coding+Office';"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/75 to-obsidian/60"></div>
+    </div>
+
+    <!-- Верхняя строка рубрики -->
+    <div class="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-8 pt-8 flex flex-wrap items-center justify-between gap-4 text-xs tracking-[0.16em] uppercase text-paper/70">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-carmine"></span>
+        <span>Спецпроект • Индустрия видеоигр</span>
+      </div>
+      <div class="hidden sm:block text-paper/55">Декабрь 2026</div>
+    </div>
+
+    <!-- Заголовок и лид -->
+    <div class="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 py-16 sm:py-24">
+      <div class="inline-block px-3.5 py-1 rounded-full bg-carmine/20 border border-carmine/40 text-paper text-xs font-semibold tracking-wide uppercase mb-6">
+        Расследование
+      </div>
+
+      <h1 class="font-editorial text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.12] tracking-tight text-paper mb-6">
+        Кровь, пот и полигоны: <span class="text-paper/85 font-normal italic">почему за главными игровыми хитами стоят 80-часовые рабочие недели и массовые увольнения</span>
+      </h1>
+
+      <p class="text-lg sm:text-xl text-paper/80 leading-relaxed max-w-2xl mb-10">
+        Миллионы игроков ждут премьеру года. В те же самые недели программисты и 3D-художники спят под столами и пропускают дни рождения детей. А через месяц после кассового релиза получают письмо о сокращении.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-paper/65 pb-8 border-b border-white/15 mb-8">
+        <span>Чтение: ~8 минут</span>
+        <span>•</span>
+        <span>5 глав и 6 интерактивов</span>
+        <span>•</span>
+        <span>Статистика до конца 2026 года</span>
+      </div>
+
+      <a href="#ch1" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-paper text-obsidian font-semibold text-sm sm:text-base hover:bg-carmine hover:text-white transition-all duration-300 shadow-lg">
+        <span>Читать с первой главы</span>
+        <span class="text-lg leading-none">↓</span>
+      </a>
+    </div>
+
+    <div class="relative z-10 h-8 bg-gradient-to-t from-obsidian to-transparent"></div>
+  </section>
+
+  <!-- =========================================================
+       ОСНОВНОЙ ТЕКСТ ЛОНГРИДА
+       ========================================================= -->
+  <main>
+
+    <!-- =======================================================
+         ГЛАВА 1: КРАНЧ КАК БИЗНЕС-МОДЕЛЬ
+         ======================================================= -->
+    <section id="ch1" class="chapter-section py-20 sm:py-28 px-5 sm:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="reveal mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-tealAccent">Глава 1</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight mt-2 text-ink">
+            Кранч как бизнес-модель
+          </h2>
+        </div>
+
+        <div class="space-y-5 text-lg leading-[1.78] text-ink/85 reveal">
+          <p class="dropcap">
+            Слово «кранч» в игровой индустрии означает затяжной аврал перед выходом игры. До сдачи проекта остаётся месяц, багов ещё сотни, уровни не склеены. В обычной компании такой завал длится два-три вечера. В студиях по разработке игр он тянется по полгода.
+          </p>
+          <p>
+            Бюджет крупного блокбастера сегодня превышает 200 миллионов долларов. Дата выхода привязана к финансовому кварталу и рекламным щитам в десятках стран. Если сдвинуть релиз на полгода, акции издателя просядут, а уже купленная реклама сгорит. Дешевле оставить команду в офисе на выходные.
+          </p>
+          <p>
+            Менеджеры редко приказывают напрямую: «Сиди до полуночи». В ход идёт чувство вины. Ты же делаешь игру мечты — неужели бросишь коллег перед сдачей? Так ошибки планирования оплачиваются чужим сном.
+          </p>
+        </div>
+
+        <!-- Фото 1: Рабочее место за полночь -->
+        <figure class="reveal my-10">
+          <div class="overflow-hidden rounded-2xl border border-ink/10 shadow-sm bg-obsidian">
+            <img
+              src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=85"
+              alt="Ноутбук с кодом и рабочее место поздно вечером"
+              class="w-full h-72 sm:h-80 object-cover"
+              onerror="this.src='https://placehold.co/1200x600/1C1F24/FAF8F4?text=Late+Night+Workspace';"
+            />
+          </div>
+          <figcaption class="text-xs text-ink/55 mt-3 leading-relaxed">
+            После восьми вечера в офисе студии остаётся только дежурный свет и свет мониторов. Заказанная руководством пицца — привычный сигнал, что домой сегодня никто не поедет. Фото: Unsplash
+          </figcaption>
+        </figure>
+
+        <!-- ИНТЕРАКТИВНЫЙ МОДУЛЬ 1: ТАЙМЛАЙН «20 ЛЕТ КРАНЧЕЙ» -->
+        <div class="reveal my-14 bg-white rounded-2xl border border-ink/10 shadow-sm p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 pb-4 border-b border-ink/10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-carmine">Таймлайн</span>
+              <h3 class="font-editorial text-2xl font-bold text-ink mt-1">20 лет кранчей: главные скандалы</h3>
+            </div>
+            <span class="text-xs text-ink/50">Нажмите на год, чтобы открыть кейс</span>
+          </div>
+
+          <div id="timeline-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6" role="tablist">
+            <!-- Заполняется JS -->
+          </div>
+
+          <div id="timeline-card" class="bg-paper rounded-xl p-5 sm:p-6 border border-ink/5">
+            <!-- Заполняется JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ГЛАВА 2: ОДНА НЕДЕЛЯ ПЕРЕД РЕЛИЗОМ
+         ======================================================= -->
+    <section id="ch2" class="chapter-section py-20 sm:py-28 px-5 sm:px-8 bg-white border-y border-ink/10">
+      <div class="max-w-3xl mx-auto">
+        <div class="reveal mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-carmine">Глава 2</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight mt-2 text-ink">
+            Одна неделя перед релизом
+          </h2>
+        </div>
+
+        <div class="space-y-5 text-lg leading-[1.78] text-ink/85 reveal">
+          <p class="dropcap">
+            Снаружи кажется, что разработчик в любой момент может закрыть ноутбук и уйти в шесть вечера. На деле всё держится на цепочке зависимостей. Если художник не сдаст модель до ночи, аниматор утром останется без работы, а программист не соберёт билд к пятнице.
+          </p>
+          <p>
+            Постепенно исчезают бытовые вещи. Сначала отменяется спортзал. Потом — ужины дома. К концу второго месяца аврала человек перестаёт понимать, какой сегодня день недели, и чинит ошибки, которые сам же написал накануне из-за недосыпа.
+          </p>
+        </div>
+
+        <!-- Фото 2: Геймпад / консоль -->
+        <figure class="reveal my-10">
+          <div class="overflow-hidden rounded-2xl border border-ink/10 shadow-sm bg-obsidian">
+            <img
+              src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=1200&q=85"
+              alt="Игровой контроллер в тёмной комнате"
+              class="w-full h-72 sm:h-80 object-cover"
+              onerror="this.src='https://placehold.co/1200x600/1C1F24/FAF8F4?text=Game+Controller';"
+            />
+          </div>
+          <figcaption class="text-xs text-ink/55 mt-3 leading-relaxed">
+            Для покупателя геймпад — это отдых после работы. Для тестировщика и программиста перед релизом — инструмент, с которым приходится проверять одну и ту же сцену по сто раз подряд. Фото: Unsplash
+          </figcaption>
+        </figure>
+
+        <!-- ИНТЕРАКТИВНЫЙ МОДУЛЬ 2: СИМУЛЯТОР РАБОЧЕЙ НЕДЕЛИ -->
+        <div class="reveal my-14 bg-paper rounded-2xl border border-ink/10 p-6 sm:p-8 shadow-sm">
+          <div class="mb-6">
+            <span class="text-xs font-bold uppercase tracking-widest text-tealAccent">Симулятор графика</span>
+            <h3 class="font-editorial text-2xl font-bold text-ink mt-1">Куда уходят 168 часов в неделю</h3>
+            <p class="text-sm text-ink/65 mt-1">Переключайте режимы нагрузки, чтобы сравнить обычный график и жёсткий кранч.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6" id="schedule-modes">
+            <button type="button" data-mode="normal" class="sched-btn px-4 py-3 rounded-xl text-sm font-semibold border transition-all text-left">
+              <div class="flex items-center justify-between">
+                <span>Обычная</span>
+                <span class="font-mono text-xs opacity-75">40 ч</span>
+              </div>
+            </button>
+            <button type="button" data-mode="rush" class="sched-btn px-4 py-3 rounded-xl text-sm font-semibold border transition-all text-left">
+              <div class="flex items-center justify-between">
+                <span>Аврал</span>
+                <span class="font-mono text-xs opacity-75">65 ч</span>
+              </div>
+            </button>
+            <button type="button" data-mode="crunch" class="sched-btn px-4 py-3 rounded-xl text-sm font-semibold border transition-all text-left">
+              <div class="flex items-center justify-between">
+                <span>Кранч</span>
+                <span class="font-mono text-xs opacity-75">85 ч</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Легенда -->
+          <div class="flex flex-wrap gap-4 text-xs font-medium text-ink/70 mb-4">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-carmine"></span> Работа</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-tealAccent"></span> Сон</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-stone-500"></span> Еда и дорога</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-600"></span> Личное время</span>
+          </div>
+
+          <!-- Шкала по дням -->
+          <div id="schedule-grid" class="space-y-3 mb-7">
+            <!-- Заполняется JS -->
+          </div>
+
+          <!-- Пересчёт итогов -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div class="bg-white rounded-xl p-4 border border-ink/5">
+              <div class="text-xs text-ink/55">Сон</div>
+              <div id="stat-sleep" class="font-editorial text-2xl font-bold text-tealAccent mt-1">56 ч</div>
+              <div id="stat-sleep-avg" class="text-[11px] text-ink/50">8.0 ч/сутки</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-ink/5">
+              <div class="text-xs text-ink/55">Еда и дорога</div>
+              <div id="stat-commute" class="font-editorial text-2xl font-bold text-stone-600 mt-1">21 ч</div>
+              <div class="text-[11px] text-ink/50">Быт и пробки</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-ink/5">
+              <div class="text-xs text-ink/55">Личное время</div>
+              <div id="stat-free" class="font-editorial text-2xl font-bold text-emerald-700 mt-1">51 ч</div>
+              <div class="text-[11px] text-ink/50">Семья и отдых</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 border border-ink/5">
+              <div class="text-xs text-ink/55">Выгорание</div>
+              <div id="burnout-label" class="font-editorial text-xl font-bold text-tealAccent mt-1">Низкий</div>
+              <div class="w-full h-2 bg-ink/10 rounded-full overflow-hidden mt-2">
+                <div id="burnout-bar" class="h-full bg-tealAccent rounded-full transition-all duration-500" style="width: 18%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-obsidian text-paper rounded-xl p-5 border-l-4 border-carmine">
+            <div class="text-xs uppercase tracking-widest text-carmine font-semibold mb-1">Запись из дневника</div>
+            <p id="diary-entry" class="font-editorial italic text-base text-paper/90 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ГЛАВА 3: ГОЛОСА ИЗ-ЗА КУЛИС
+         ======================================================= -->
+    <section id="ch3" class="chapter-section py-20 sm:py-28 px-5 sm:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="reveal mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-tealAccent">Глава 3</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight mt-2 text-ink">
+            Голоса из-за кулис
+          </h2>
+        </div>
+
+        <div class="space-y-5 text-lg leading-[1.78] text-ink/85 reveal">
+          <p class="dropcap">
+            Сотрудники крупных студий редко говорят о переработках под своими именами. В контракте прописано строгое соглашение о неразглашении, а рынок узкий — репутация «скандалиста» легко закрывает дорогу на следующую работу.
+          </p>
+          <p>
+            Ниже — четыре типовые истории людей с разных этажей разработки: от 3D-художника до продюсера, который сам вынужден требовать переработок от подчинённых.
+          </p>
+        </div>
+
+        <!-- ИНТЕРАКТИВНЫЙ МОДУЛЬ 3: АУДИО-РИЛ ПЛЕЕР -->
+        <div class="reveal my-12 bg-obsidian text-paper rounded-2xl p-6 sm:p-8 shadow-xl border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-tealAccent">Аудио-рил • Имитация эфира</span>
+              <h3 class="font-editorial text-2xl font-bold text-paper mt-1">Анонимные монологи разработчиков</h3>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="player-timecode" class="font-mono text-xs text-paper/60">00:00 / 01:00</span>
+              <button type="button" id="player-toggle" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-carmine hover:bg-carmine/90 text-white text-xs font-semibold transition-colors">
+                <span id="player-icon">▶</span>
+                <span id="player-btn-text">Воспроизвести</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-charcoal rounded-xl p-5 sm:p-6 border border-white/10 mb-5">
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <div>
+                <div id="voice-role" class="text-xs font-bold uppercase tracking-widest text-tealAccent">3D-художник</div>
+                <div id="voice-meta" class="text-xs text-paper/50 mt-0.5">Стаж: 6 лет • ААА-студия</div>
+              </div>
+              <div id="waveform" class="flex items-end gap-1 h-8" aria-hidden="true">
+                <span class="wave-bar w-1 bg-tealAccent rounded-full h-3" style="animation-delay:0.0s"></span>
+                <span class="wave-bar w-1 bg-carmine rounded-full h-6" style="animation-delay:0.15s"></span>
+                <span class="wave-bar w-1 bg-tealAccent rounded-full h-8" style="animation-delay:0.3s"></span>
+                <span class="wave-bar w-1 bg-carmine rounded-full h-5" style="animation-delay:0.45s"></span>
+                <span class="wave-bar w-1 bg-tealAccent rounded-full h-7" style="animation-delay:0.2s"></span>
+                <span class="wave-bar w-1 bg-carmine rounded-full h-4" style="animation-delay:0.5s"></span>
+                <span class="wave-bar w-1 bg-tealAccent rounded-full h-6" style="animation-delay:0.1s"></span>
+              </div>
+            </div>
+
+            <p id="voice-quote" class="font-editorial italic text-lg sm:text-xl leading-relaxed text-paper/95 min-h-[5.5rem]"></p>
+
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mt-5">
+              <div id="player-progress" class="h-full bg-gradient-to-r from-tealAccent to-carmine transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="voice-chapters" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Заполняется JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ГЛАВА 4 (ТЁМНАЯ СЕКЦИЯ): ПАРАДОКС УСПЕХА И СТАТИСТИКА 2022–2026
+         ======================================================= -->
+    <section id="ch4" class="chapter-section py-20 sm:py-28 px-5 sm:px-8 bg-obsidian text-paper">
+      <div class="max-w-3xl mx-auto">
+        <div class="reveal mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-carmine">Глава 4</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight mt-2 text-paper">
+            Парадокс успеха: выручка растёт, людей увольняют
+          </h2>
+        </div>
+
+        <div class="space-y-5 text-lg leading-[1.78] text-paper/80 reveal">
+          <p>
+            Раньше у переработок было простое оправдание: «Потерпим до релиза, игра выстрелит, и у нас будет стабильность». После 2022 года это правило перестало работать.
+          </p>
+          <p>
+            Глобальная выручка видеоигр держится выше 185–190 миллиардов долларов в год, но студии продолжают резать штат. Во время пандемии корпорации скупали команды на дешёвые деньги. Потом кредиты подорожали, бюджеты раздулись, и расходы начали закрывать самым быстрым способом — сокращениями.
+          </p>
+          <p>
+            Пик пришёлся на 2024 год: работу потеряли около 14 600 специалистов. Тогда же Microsoft закрыла студию Tango Gameworks, которая за год до этого выпустила обласканную критиками <em>Hi-Fi Rush</em>. В 2025 году волна немного спала, но всё равно унесла около 9 000–9 500 рабочих мест. К концу 2026 года индустрия ещё не вышла из кризиса: предварительные оценки трекеров показывают примерно 6 000–7 000 новых увольнений.
+          </p>
+        </div>
+
+        <!-- Фото 3: Офис разработки -->
+        <figure class="reveal my-10">
+          <div class="overflow-hidden rounded-2xl border border-white/10 shadow-lg bg-charcoal">
+            <img
+              src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=85"
+              alt="Пустой современный офис после рабочего дня"
+              class="w-full h-72 sm:h-80 object-cover opacity-90"
+              onerror="this.src='https://placehold.co/1200x600/1C1F24/FAF8F4?text=Modern+Studio+Office';"
+            />
+          </div>
+          <figcaption class="text-xs text-paper/55 mt-3 leading-relaxed">
+            После волны сокращений 2023–2026 годов тысячи рабочих мест опустели даже в компаниях с рекордной квартальной прибылью. Фото: Unsplash
+          </figcaption>
+        </figure>
+
+        <!-- ИНТЕРАКТИВНЫЙ МОДУЛЬ 4: ДАТА-ВИЗУАЛИЗАЦИЯ И ВАФЕЛЬНАЯ ДИАГРАММА (2022–2026) -->
+        <div class="reveal my-14 bg-charcoal rounded-2xl border border-white/10 p-6 sm:p-8 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-5 border-b border-white/10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-tealAccent">Данные индустрии</span>
+              <h3 class="font-editorial text-2xl font-bold text-paper mt-1">Увольнения в геймдеве (2022–2026)</h3>
+              <p class="text-xs text-paper/55 mt-1">По открытым трекерам индустрии. Данные за 2026 год — предварительная оценка.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="year-filters">
+              <!-- Заполняется JS -->
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-7">
+            <div class="bg-obsidian/80 rounded-xl p-5 border border-white/5">
+              <div class="text-xs uppercase tracking-wider text-paper/55">Выручка мирового рынка</div>
+              <div id="viz-revenue" class="font-editorial text-3xl font-bold text-tealAccent mt-1">$187 млрд</div>
+              <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden mt-4">
+                <div id="viz-rev-bar" class="h-full bg-tealAccent rounded-full transition-all duration-500"></div>
+              </div>
+              <div id="viz-rev-note" class="text-xs text-paper/45 mt-2">Оценка по аналитическим отчётам</div>
+            </div>
+
+            <div class="bg-obsidian/80 rounded-xl p-5 border border-white/5">
+              <div class="text-xs uppercase tracking-wider text-paper/55">Уволено специалистов</div>
+              <div id="viz-layoffs" class="font-editorial text-3xl font-bold text-carmine mt-1">~14 600</div>
+              <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden mt-4">
+                <div id="viz-lay-bar" class="h-full bg-carmine rounded-full transition-all duration-500"></div>
+              </div>
+              <div id="viz-lay-note" class="text-xs text-paper/45 mt-2">Пиковый год сокращений</div>
+            </div>
+          </div>
+
+          <!-- Вафельная диаграмма (80 ячеек, 1 ячейка ≈ 200 человек) -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between text-xs text-paper/65 mb-2.5">
+              <span>Вафельная диаграмма: 1 красный квадрат ≈ 200 уволенных</span>
+              <span id="waffle-count" class="font-mono text-carmine font-semibold"></span>
+            </div>
+            <div id="waffle-grid" class="grid grid-cols-10 sm:grid-cols-20 gap-1.5">
+              <!-- Заполняется JS -->
+            </div>
+          </div>
+
+          <div class="bg-obsidian rounded-xl p-5 border border-white/10">
+            <div id="viz-year-title" class="text-xs font-bold text-tealAccent uppercase tracking-wider mb-1.5"></div>
+            <p id="viz-year-desc" class="text-sm sm:text-base text-paper/80 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- ИНТЕРАКТИВНЫЙ МОДУЛЬ 5: 3D FLIP-КАРТОЧКИ -->
+        <div class="reveal my-14">
+          <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-carmine">Мифы vs Реальность</span>
+              <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-paper mt-1">Три заблуждения о работе в геймдеве</h3>
+              <p class="text-sm text-paper/60 mt-1">Нажмите на карточку, чтобы перевернуть её.</p>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-paper">
+              Проверено <span id="flip-counter" class="text-tealAccent">0</span> из 3
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="flip-card h-72" data-card="0" tabindex="0" role="button" aria-label="Перевернуть карточку 1">
+              <div class="flip-card-inner">
+                <div class="flip-card-front bg-charcoal border border-white/10 p-6 flex flex-col justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-carmine">Миф 1</span>
+                  <p class="font-editorial text-xl font-semibold text-paper leading-snug">
+                    «Они весь день играют в игры за огромные деньги»
+                  </p>
+                  <span class="text-xs text-paper/45">Перевернуть ↻</span>
+                </div>
+                <div class="flip-card-back bg-tealAccent text-paper p-6 flex flex-col justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-paper/80">Реальность</span>
+                  <p class="text-sm leading-relaxed">
+                    Зарплаты программистов в играх часто на 20–30% ниже, чем в банках и обычном IT. А тестировщик часами бьётся персонажем об одну стену и записывает ошибки в таблицу.
+                  </p>
+                  <span class="text-xs text-paper/75">Вернуть ↺</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card h-72" data-card="1" tabindex="0" role="button" aria-label="Перевернуть карточку 2">
+              <div class="flip-card-inner">
+                <div class="flip-card-front bg-charcoal border border-white/10 p-6 flex flex-col justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-carmine">Миф 2</span>
+                  <p class="font-editorial text-xl font-semibold text-paper leading-snug">
+                    «Увольняют только тех, чьи игры провалились»
+                  </p>
+                  <span class="text-xs text-paper/45">Перевернуть ↻</span>
+                </div>
+                <div class="flip-card-back bg-carmine text-paper p-6 flex flex-col justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-paper/80">Реальность</span>
+                  <p class="text-sm leading-relaxed">
+                    Сокращения проходят даже после успешных релизов. Tango Gameworks закрыли после хита <em>Hi-Fi Rush</em>, а команды по поддержке игр часто распускают сразу после выхода патчей.
+                  </p>
+                  <span class="text-xs text-paper/75">Вернуть ↺</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card h-72" data-card="2" tabindex="0" role="button" aria-label="Перевернуть карточку 3">
+              <div class="flip-card-inner">
+                <div class="flip-card-front bg-charcoal border border-white/10 p-6 flex flex-col justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-carmine">Миф 3</span>
+                  <p class="font-editorial text-xl font-semibold text-paper leading-snug">
+                    «Без кранчей хорошую игру не сделать»
+                  </p>
+                  <span class="text-xs text-paper/45">Перевернуть ↻</span>
+                </div>
+                <div class="flip-card-back bg-paper text-obsidian p-6 flex flex-col justify-between">
+                  <span class="text-xs font-bold uppercase tracking-widest text-tealAccent">Реальность</span>
+                  <p class="text-sm leading-relaxed font-medium">
+                    После 50 часов в неделю скорость работы падает, а число ошибок растёт. Уставшие люди днём исправляют баги, которые сами допустили прошлой ночью.
+                  </p>
+                  <span class="text-xs text-ink/60">Вернуть ↺</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ГЛАВА 5: МОЖНО ЛИ ДЕЛАТЬ ХИТЫ БЕЗ ПЕРЕРАБОТОК
+         ======================================================= -->
+    <section id="ch5" class="chapter-section py-20 sm:py-28 px-5 sm:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="reveal mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-tealAccent">Глава 5</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-bold leading-tight mt-2 text-ink">
+            Можно ли делать хиты без переработок
+          </h2>
+        </div>
+
+        <div class="space-y-5 text-lg leading-[1.78] text-ink/85 reveal">
+          <p class="dropcap">
+            За последние пять лет разработчики перестали молча принимать правила игры. В США и Европе появились первые крупные профсоюзы — например, внутри ZeniMax, Activision и отделов тестирования Microsoft. Профсоюз даёт право закреплять выходные пособия и запрещать обязательные ночные смены в договоре.
+          </p>
+          <p>
+            Другой пример — сами студии. Команда Supergiant Games, выпустившая <em>Hades</em>, официально запретила кранчи и ввела обязательные отпуска минимум по четыре недели в год. Несколько независимых и средних студий, включая Young Horses и Eidos-Montréal, перешли на четырёхдневную рабочую неделю.
+          </p>
+          <p>
+            Свой вклад вносят и игроки. Когда аудитория устраивает травлю в соцсетях из-за переноса даты выхода на пару месяцев, она подталкивает менеджеров снова заказывать пиццу в офис.
+          </p>
+        </div>
+
+        <!-- Фото 4: Команда за столом -->
+        <figure class="reveal my-10">
+          <div class="overflow-hidden rounded-2xl border border-ink/10 shadow-sm bg-obsidian">
+            <img
+              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85"
+              alt="Команда разработчиков обсуждает проект за столом"
+              class="w-full h-72 sm:h-80 object-cover"
+              onerror="this.src='https://placehold.co/1200x600/1C1F24/FAF8F4?text=Game+Dev+Team';"
+            />
+          </div>
+          <figcaption class="text-xs text-ink/55 mt-3 leading-relaxed">
+            В студиях с нормальным графиком люди остаются в команде годами и не выгорают к выходу первого крупного проекта. Фото: Unsplash
+          </figcaption>
+        </figure>
+
+        <!-- ИНТЕРАКТИВНЫЙ МОДУЛЬ 6: ТЕСТ-СИМУЛЯТОР «ВЫ — РУКОВОДИТЕЛЬ СТУДИИ» -->
+        <div class="reveal my-14 bg-white rounded-2xl border border-ink/10 shadow-sm p-6 sm:p-8">
+          <div class="mb-6 pb-4 border-b border-ink/10">
+            <span class="text-xs font-bold uppercase tracking-widest text-carmine">Тест-симулятор</span>
+            <h3 class="font-editorial text-2xl font-bold text-ink mt-1">Вы — руководитель студии</h3>
+            <p class="text-sm text-ink/65 mt-1">Три решения перед релизом. Посмотрите, что останется от команды и репутации.</p>
+          </div>
+
+          <div id="sim-container">
+            <!-- Заполняется JS -->
+          </div>
+        </div>
+
+        <!-- ФИНАЛ -->
+        <div class="reveal mt-16 pt-10 border-t border-ink/15">
+          <h3 class="font-editorial text-2xl sm:text-3xl font-bold text-ink mb-4">
+            Титры длиной в пятнадцать минут
+          </h3>
+          <p class="text-lg leading-[1.78] text-ink/85">
+            В следующий раз, когда вы пройдёте большую игру, не закрывайте титры сразу. За каждой фамилией в этом списке — конкретный человек с семьёй, сном и нервами. Индустрия научилась рисовать миры с фотореалистичной водой и светом. Теперь ей пора научиться не сжигать людей, которые эти миры собирают.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПОДВАЛ -->
+  <footer class="bg-obsidian text-paper/70 border-t border-white/10 py-12 px-5 sm:px-8">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <div class="font-editorial text-lg font-semibold text-paper">Кровь, пот и полигоны</div>
+        <p class="text-xs text-paper/50 mt-1 max-w-md">
+          Спецпроект о переработках, увольнениях и правах работников в индустрии видеоигр. Обновлено по данным на конец 2026 года.
+        </p>
+      </div>
+      <a href="#top" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-carmine text-paper text-xs font-semibold transition-colors">
+        <span>Наверх</span>
+        <span>↑</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT: ЛОГИКА ИНТЕРАКТИВНЫХ МОДУЛЕЙ
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. ПРОГРЕСС ЧТЕНИЯ И АКТИВНАЯ ГЛАВА */
+      const stickyBar = document.getElementById('sticky-bar');
+      const progressBar = document.getElementById('progress-bar');
+      const readPercent = document.getElementById('read-percent');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = document.querySelectorAll('.chapter-section');
+
+      function updateScrollUI() {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+
+        progressBar.style.width = pct + '%';
+        readPercent.textContent = pct + '%';
+
+        if (scrollTop > window.innerHeight * 0.65) {
+          stickyBar.classList.remove('-translate-y-full');
+        } else {
+          stickyBar.classList.add('-translate-y-full');
+        }
+
+        let currentId = '';
+        sections.forEach(sec => {
+          if (scrollTop >= sec.offsetTop - 160) currentId = sec.id;
+        });
+        navLinks.forEach(link => {
+          const isActive = link.dataset.nav === currentId;
+          link.classList.toggle('bg-white/15', isActive);
+          link.classList.toggle('text-white', isActive);
+        });
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      /* 2. ПЛАВНОЕ ПОЯВЛЕНИЕ БЛОКОВ */
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => observer.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('visible'));
+      }
+
+      /* 3. МОДУЛЬ 1: ТАЙМЛАЙН «20 ЛЕТ КРАНЧЕЙ» */
+      const timelineData = [
+        {
+          year: '2004',
+          short: 'EA Spouse',
+          title: 'Письмо «супруги сотрудника EA»',
+          quote: '«85 часов в неделю — не преувеличение. Его жизнь принадлежит Electronic Arts».',
+          what: 'Эрин Хоффман, невеста программиста Electronic Arts, выложила в блог открытое письмо о неоплачиваемых 12-часовых сменах без выходных.',
+          result: 'После коллективного иска EA выплатила сотрудникам $14,9 млн компенсаций и перевела часть штата на почасовую оплату.'
+        },
+        {
+          year: '2018',
+          short: 'RDR 2',
+          title: 'Red Dead Redemption 2 и 100 часов в неделю',
+          quote: '«Мы несколько раз за год работали по 100 часов в неделю».',
+          what: 'Сооснователь Rockstar Дэн Хаузер рассказал об этом в интервью перед релизом RDR 2. Позже он уточнил, что речь шла о небольшой группе сценаристов, но бывшие сотрудники подтвердили регулярные переработки.',
+          result: 'Скандал вынудил Rockstar публично пообещать сменить внутреннюю культуру, отменить обязательные переработки и наладить график.'
+        },
+        {
+          year: '2020',
+          short: 'Cyberpunk',
+          title: 'Cyberpunk 2077: нарушенное обещание',
+          quote: '«Я беру на себя всю критику, но другого способа закончить игру сейчас нет».',
+          what: 'CD Projekt RED обещала обойтись без обязательного кранча, но за два месяца до релиза ввела шестидневную рабочую неделю с оплатой сверхурочных.',
+          result: 'Игра всё равно вышла с массой ошибок, а её доработка заняла ещё почти три года.'
+        },
+        {
+          year: '2024–2026',
+          short: 'GTA 6',
+          title: 'GTA 6: возврат в офис и давление бюджета',
+          quote: '«Нам нужно вернуть всех в офис пять дней в неделю ради безопасности и качества».',
+          what: 'Перед самым ожидаемым релизом десятилетия Rockstar отменила удалёнку и вернула сотрудников в офисы. На фоне гигантского бюджета и ожиданий игроков вспыхнули споры вокруг увольнений и попыток создать профсоюз.',
+          result: 'Индустрия снова обсуждает старый вопрос: можно ли выпустить игру такого масштаба без жёсткого давления на команду.'
+        }
+      ];
+
+      const timelineTabs = document.getElementById('timeline-tabs');
+      const timelineCard = document.getElementById('timeline-card');
+
+      function renderTimeline(idx) {
+        const item = timelineData[idx];
+        timelineTabs.innerHTML = timelineData.map((t, i) => `
+          <button type="button" data-idx="${i}" class="px-3 py-2.5 rounded-xl text-left border transition-all ${
+            i === idx
+              ? 'bg-obsidian text-paper border-obsidian shadow-md'
+              : 'bg-paper text-ink/75 border-ink/10 hover:border-ink/30'
+          }">
+            <div class="font-mono text-xs font-bold ${i === idx ? 'text-tealAccent' : 'text-carmine'}">${t.year}</div>
+            <div class="text-xs font-semibold truncate mt-0.5">${t.short}</div>
+          </button>
+        `).join('');
+
+        timelineCard.innerHTML = `
+          <div class="text-xs font-mono font-bold text-carmine mb-1.5">${item.year}</div>
+          <h4 class="font-editorial text-xl sm:text-2xl font-bold text-ink mb-3">${item.title}</h4>
+          <blockquote class="font-editorial italic text-base text-ink/85 pl-4 border-l-2 border-tealAccent mb-5">
+            ${item.quote}
+          </blockquote>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-lg border border-ink/5">
+              <div class="text-xs font-bold uppercase tracking-wider text-tealAccent mb-1">Что случилось</div>
+              <p class="text-sm text-ink/80 leading-relaxed">${item.what}</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg border border-ink/5">
+              <div class="text-xs font-bold uppercase tracking-wider text-carmine mb-1">Чем кончилось</div>
+              <p class="text-sm text-ink/80 leading-relaxed">${item.result}</p>
+            </div>
+          </div>
+        `;
+
+        timelineTabs.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => renderTimeline(Number(btn.dataset.idx)));
+        });
+      }
+      renderTimeline(0);
+
+      /* 4. МОДУЛЬ 2: СИМУЛЯТОР РАБОЧЕЙ НЕДЕЛИ */
+      const scheduleModes = {
+        normal: {
+          days: [
+            { d: 'Пн', w: 8, s: 8, c: 3, f: 5 },
+            { d: 'Вт', w: 8, s: 8, c: 3, f: 5 },
+            { d: 'Ср', w: 8, s: 8, c: 3, f: 5 },
+            { d: 'Чт', w: 8, s: 8, c: 3, f: 5 },
+            { d: 'Пт', w: 8, s: 8, c: 3, f: 5 },
+            { d: 'Сб', w: 0, s: 8, c: 3, f: 13 },
+            { d: 'Вс', w: 0, s: 8, c: 3, f: 13 }
+          ],
+          burnoutPct: 18,
+          burnoutLabel: 'Низкий',
+          burnoutColor: 'bg-tealAccent',
+          burnoutText: 'text-tealAccent',
+          diary: '«Ушёл ровно в шесть, успел за продуктами и поужинал дома. Утром со свежей головой закрыл сложную задачу за час».'
+        },
+        rush: {
+          days: [
+            { d: 'Пн', w: 11, s: 6.5, c: 3, f: 3.5 },
+            { d: 'Вт', w: 11, s: 6.5, c: 3, f: 3.5 },
+            { d: 'Ср', w: 11, s: 6.5, c: 3, f: 3.5 },
+            { d: 'Чт', w: 11, s: 6.5, c: 3, f: 3.5 },
+            { d: 'Пт', w: 11, s: 6.5, c: 3, f: 3.5 },
+            { d: 'Сб', w: 10, s: 7, c: 2.5, f: 4.5 },
+            { d: 'Вс', w: 0, s: 8, c: 3, f: 13 }
+          ],
+          burnoutPct: 62,
+          burnoutLabel: 'Высокий',
+          burnoutColor: 'bg-carmine/70',
+          burnoutText: 'text-carmine',
+          diary: '«Вторую субботу в офисе. В воскресенье просто лежал на диване — сил встретиться с друзьями не осталось».'
+        },
+        crunch: {
+          days: [
+            { d: 'Пн', w: 13, s: 5.5, c: 2.5, f: 3 },
+            { d: 'Вт', w: 13, s: 5.5, c: 2.5, f: 3 },
+            { d: 'Ср', w: 13, s: 5, c: 2.5, f: 3.5 },
+            { d: 'Чт', w: 13, s: 5, c: 2.5, f: 3.5 },
+            { d: 'Пт', w: 13, s: 5, c: 2.5, f: 3.5 },
+            { d: 'Сб', w: 11, s: 6, c: 2.5, f: 4.5 },
+            { d: 'Вс', w: 9, s: 6.5, c: 2.5, f: 6 }
+          ],
+          burnoutPct: 95,
+          burnoutLabel: 'Критич.',
+          burnoutColor: 'bg-carmine',
+          burnoutText: 'text-carmine',
+          diary: '«На часах 01:40. Третий час чиню ошибку в коде и только сейчас понял, что сам же её написал прошлой ночью».'
+        }
+      };
+
+      const schedButtons = document.querySelectorAll('.sched-btn');
+      const schedGrid = document.getElementById('schedule-grid');
+
+      function renderSchedule(modeKey) {
+        const m = scheduleModes[modeKey];
+        schedButtons.forEach(btn => {
+          const active = btn.dataset.mode === modeKey;
+          btn.className = `sched-btn px-4 py-3 rounded-xl text-sm font-semibold border transition-all text-left ${
+            active
+              ? 'bg-obsidian text-paper border-obsidian shadow-md'
+              : 'bg-white text-ink/75 border-ink/10 hover:border-ink/30'
+          }`;
+        });
+
+        let totalSleep = 0;
+        let totalCommute = 0;
+        let totalFree = 0;
+
+        schedGrid.innerHTML = m.days.map(day => {
+          totalSleep += day.s;
+          totalCommute += day.c;
+          totalFree += day.f;
+          return `
+            <div class="flex items-center gap-3">
+              <span class="w-7 text-xs font-bold text-ink/60 shrink-0">${day.d}</span>
+              <div class="flex-1 h-6 rounded-md overflow-hidden flex bg-ink/5">
+                ${day.w > 0 ? `<div style="width:${(day.w/24)*100}%" class="bg-carmine h-full transition-all duration-500 flex items-center justify-center text-[10px] font-bold text-white/90">${day.w >= 4 ? day.w + 'ч' : ''}</div>` : ''}
+                <div style="width:${(day.s/24)*100}%" class="bg-tealAccent h-full transition-all duration-500 flex items-center justify-center text-[10px] font-bold text-white/90">${day.s}ч</div>
+                <div style="width:${(day.c/24)*100}%" class="bg-stone-500 h-full transition-all duration-500"></div>
+                <div style="width:${(day.f/24)*100}%" class="bg-emerald-600 h-full transition-all duration-500 flex items-center justify-center text-[10px] font-bold text-white/90">${day.f >= 4 ? day.f + 'ч' : ''}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('stat-sleep').textContent = Math.round(totalSleep) + ' ч';
+        document.getElementById('stat-sleep-avg').textContent = (totalSleep / 7).toFixed(1) + ' ч/сутки';
+        document.getElementById('stat-commute').textContent = Math.round(totalCommute) + ' ч';
+        document.getElementById('stat-free').textContent = Math.round(totalFree) + ' ч';
+
+        const bLabel = document.getElementById('burnout-label');
+        const bBar = document.getElementById('burnout-bar');
+        bLabel.textContent = m.burnoutLabel;
+        bLabel.className = 'font-editorial text-xl font-bold mt-1 ' + m.burnoutText;
+        bBar.className = 'h-full rounded-full transition-all duration-500 ' + m.burnoutColor;
+        bBar.style.width = m.burnoutPct + '%';
+        document.getElementById('diary-entry').textContent = m.diary;
+      }
+      schedButtons.forEach(btn => btn.addEventListener('click', () => renderSchedule(btn.dataset.mode)));
+      renderSchedule('normal');
+
+      /* 5. МОДУЛЬ 3: АУДИО-РИЛ ПЛЕЕР */
+      const voices = [
+        {
+          role: '3D-художник',
+          short: 'Художник',
+          meta: 'Стаж: 6 лет • ААА-студия',
+          quote: '«Перед выставкой я три ночи подряд спал в переговорке на надувном матрасе. Потом этот уровень вообще вырезали из игры».'
+        },
+        {
+          role: 'QA-тестировщик',
+          short: 'Тестировщик',
+          meta: 'Стаж: 3 года • Внешний отдел',
+          quote: '«Перед релизом мы работали по 12 часов, чтобы выловить ошибки. Через неделю после выхода игры наши контракты просто не продлили».'
+        },
+        {
+          role: 'Программист геймплея',
+          short: 'Программист',
+          meta: 'Стаж: 8 лет • Крупный издатель',
+          quote: '«Когда два года собираешь проект по ночам, в день выхода у тебя нет радости. Есть только желание никогда его не запускать».'
+        },
+        {
+          role: 'Продюсер',
+          short: 'Продюсер',
+          meta: 'Стаж: 10 лет • Международная студия',
+          quote: '«Сверху давят акционеры с датой квартального отчёта, снизу — уставшие люди, которых я пытаюсь хоть как-то прикрыть».'
+        }
+      ];
+
+      let currentVoice = 0;
+      let isPlaying = false;
+      let elapsedSec = 0;
+      const totalSec = 60;
+      let playerTimer = null;
+
+      const voiceChaptersEl = document.getElementById('voice-chapters');
+      const playerToggle = document.getElementById('player-toggle');
+      const playerIcon = document.getElementById('player-icon');
+      const playerBtnText = document.getElementById('player-btn-text');
+      const playerTimecode = document.getElementById('player-timecode');
+      const playerProgress = document.getElementById('player-progress');
+      const waveformEl = document.getElementById('waveform');
+
+      function formatTime(s) {
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      }
+
+      function renderVoice(idx) {
+        currentVoice = idx;
+        const v = voices[idx];
+        document.getElementById('voice-role').textContent = v.role;
+        document.getElementById('voice-meta').textContent = v.meta;
+        document.getElementById('voice-quote').textContent = v.quote;
+
+        voiceChaptersEl.innerHTML = voices.map((item, i) => `
+          <button type="button" data-vidx="${i}" class="px-3 py-2.5 rounded-lg text-left text-xs font-medium border transition-all ${
+            i === idx
+              ? 'bg-white/15 border-tealAccent text-paper'
+              : 'bg-charcoal border-white/5 text-paper/60 hover:text-paper hover:border-white/20'
+          }">
+            <div class="font-mono text-[10px] opacity-70">00:${String(i * 15).padStart(2, '0')}</div>
+            <div class="truncate font-semibold mt-0.5">${item.short}</div>
+          </button>
+        `).join('');
+
+        voiceChaptersEl.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const newIdx = Number(btn.dataset.vidx);
+            elapsedSec = newIdx * 15;
+            updatePlayerDisplay();
+            renderVoice(newIdx);
+          });
+        });
+      }
+
+      function updatePlayerDisplay() {
+        playerTimecode.textContent = `${formatTime(elapsedSec)} / 01:00`;
+        playerProgress.style.width = `${(elapsedSec / totalSec) * 100}%`;
+      }
+
+      playerToggle.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        if (isPlaying) {
+          playerIcon.textContent = '❚❚';
+          playerBtnText.textContent = 'Пауза';
+          waveformEl.classList.add('playing');
+          playerTimer = setInterval(() => {
+            elapsedSec += 0.25;
+            if (elapsedSec >= totalSec) elapsedSec = 0;
+            const targetIdx = Math.min(3, Math.floor(elapsedSec / 15));
+            if (targetIdx !== currentVoice) renderVoice(targetIdx);
+            updatePlayerDisplay();
+          }, 250);
+        } else {
+          playerIcon.textContent = '▶';
+          playerBtnText.textContent = 'Воспроизвести';
+          waveformEl.classList.remove('playing');
+          clearInterval(playerTimer);
+        }
+      });
+      renderVoice(0);
+      updatePlayerDisplay();
+
+      /* 6. МОДУЛЬ 4: ДАТА-ВИЗУАЛИЗАЦИЯ И ВАФЕЛЬНАЯ ДИАГРАММА (2022–2026) */
+      const vizData = {
+        '2022': {
+          revenue: '$182 млрд',
+          revPct: 91,
+          revNote: 'Коррекция после пандемии',
+          layoffs: '~8 500',
+          layPct: 58,
+          layNote: 'Оценка по открытым трекерам',
+          dots: 43,
+          title: '2022: Первые крупные сокращения',
+          desc: 'После резкого роста во время локдаунов спрос выровнялся. Увольнения затронули Unity, Electronic Arts и ряд мобильных студий.'
+        },
+        '2023': {
+          revenue: '$184 млрд',
+          revPct: 93,
+          revNote: 'Рынок снова в плюсе',
+          layoffs: '~10 500',
+          layPct: 72,
+          layNote: 'Оценка по открытым трекерам',
+          dots: 53,
+          title: '2023: Релизы года и сокращения',
+          desc: 'Сильный год по играм (Baldur’s Gate 3, Alan Wake 2), но массовые увольнения прошли в Epic Games, Embracer Group, Bungie и Microsoft.'
+        },
+        '2024': {
+          revenue: '$187 млрд',
+          revPct: 96,
+          revNote: 'Рост на фоне сокращений',
+          layoffs: '~14 600',
+          layPct: 100,
+          layNote: 'Пик сокращений за десятилетие',
+          dots: 73,
+          title: '2024: Антирекорд индустрии',
+          desc: 'Крупные волны в Microsoft (1 900 человек), Sony PlayStation (900), Riot Games (530) и закрытие Tango Gameworks после успешной Hi-Fi Rush.'
+        },
+        '2025': {
+          revenue: '$190 млрд',
+          revPct: 98,
+          revNote: 'Сводная оценка по отчётам за 2025 год',
+          layoffs: '~9 000–9 500',
+          layPct: 64,
+          layNote: 'Сводная оценка по открытым трекерам',
+          dots: 46,
+          title: '2025: Темп ниже, но кризис не кончился',
+          desc: 'После пика 2024 года число увольнений снизилось, но сокращения всё равно затронули Ubisoft, Warner Bros. Games и десятки средних команд.'
+        },
+        '2026': {
+          revenue: '$193 млрд',
+          revPct: 100,
+          revNote: 'Предварительная оценка на конец 2026 года',
+          layoffs: '~6 000–7 000',
+          layPct: 45,
+          layNote: 'Предварительная оценка (конец 2026 г.)',
+          dots: 33,
+          title: '2026: Ориентировочные итоги года',
+          desc: 'По предварительным данным открытых трекеров к декабрю 2026 года, рынок продолжает привыкать к более скромным бюджетам и усилению профсоюзов.'
+        }
+      };
+
+      const yearFiltersEl = document.getElementById('year-filters');
+      const waffleGridEl = document.getElementById('waffle-grid');
+
+      function renderViz(year) {
+        const d = vizData[year];
+        yearFiltersEl.innerHTML = Object.keys(vizData).map(y => `
+          <button type="button" data-y="${y}" class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
+            y === year
+              ? 'bg-carmine text-white shadow'
+              : 'bg-obsidian text-paper/65 hover:text-paper border border-white/10'
+          }">${y}</button>
+        `).join('');
+
+        document.getElementById('viz-revenue').textContent = d.revenue;
+        document.getElementById('viz-rev-bar').style.width = d.revPct + '%';
+        document.getElementById('viz-rev-note').textContent = d.revNote;
+        document.getElementById('viz-layoffs').textContent = d.layoffs;
+        document.getElementById('viz-lay-bar').style.width = d.layPct + '%';
+        document.getElementById('viz-lay-note').textContent = d.layNote;
+        document.getElementById('viz-year-title').textContent = d.title;
+        document.getElementById('viz-year-desc').textContent = d.desc;
+        document.getElementById('waffle-count').textContent = `${d.dots} из 80`;
+
+        let cells = '';
+        for (let i = 0; i < 80; i++) {
+          cells += `<div class="h-3 rounded-[2px] transition-colors duration-300 ${i < d.dots ? 'bg-carmine' : 'bg-white/10'}"></div>`;
+        }
+        waffleGridEl.innerHTML = cells;
+
+        yearFiltersEl.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => renderViz(btn.dataset.y));
+        });
+      }
+      renderViz('2026');
+
+      /* 7. МОДУЛЬ 5: 3D FLIP-КАРТОЧКИ */
+      const flipCards = document.querySelectorAll('.flip-card');
+      const flipCounterEl = document.getElementById('flip-counter');
+      const seenCards = new Set();
+
+      flipCards.forEach(card => {
+        const toggleFlip = () => {
+          card.classList.toggle('flipped');
+          seenCards.add(card.dataset.card);
+          flipCounterEl.textContent = seenCards.size;
+        };
+        card.addEventListener('click', toggleFlip);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleFlip();
+          }
+        });
+      });
+
+      /* 8. МОДУЛЬ 6: ТЕСТ-СИМУЛЯТОР «ВЫ — РУКОВОДИТЕЛЬ СТУДИИ» */
+      const dilemmas = [
+        {
+          step: 'Решение 1 из 3',
+          question: 'До релиза три месяца, но игра ещё сырая. Как поступите?',
+          options: [
+            { text: 'Перенести выход на полгода', desc: 'Игроки поворчат, акции просядут, зато команда доделает игру без ночных смен.', players: 25, team: 35, rep: 30 },
+            { text: 'Ввести обязательный кранч (75 ч/нед)', desc: 'Выпустить в срок любой ценой и заказать пиццу в офис.', players: 10, team: -35, rep: -20 },
+            { text: 'Вырезать часть заданий и сдать в срок', desc: 'Без переработок, но игра выйдет заметно короче обещанного.', players: -15, team: 20, rep: 10 }
+          ]
+        },
+        {
+          step: 'Решение 2 из 3',
+          question: 'Инвесторы требуют сократить расходы к концу квартала. Ваш шаг?',
+          options: [
+            { text: 'Уволить треть тестировщиков', desc: 'Быстрая экономия на бумаге, но в следующих патчах станет больше ошибок.', players: -20, team: -30, rep: -25 },
+            { text: 'Урезать бонусы руководству и рекламу', desc: 'Инвесторы недовольны, но команда сохраняет работу.', players: 15, team: 35, rep: 30 }
+          ]
+        },
+        {
+          step: 'Решение 3 из 3',
+          question: 'Сотрудники решили создать профсоюз. Что вы ответите?',
+          options: [
+            { text: 'Сесть за стол переговоров', desc: 'Придётся согласовывать переработки, но ключевые специалисты не уйдут.', players: 10, team: 30, rep: 30 },
+            { text: 'Нанять юристов и помешать регистрации', desc: 'Сохраните жёсткий контроль, пока об этом не узнает пресса.', players: -15, team: -35, rep: -35 }
+          ]
+        }
+      ];
+
+      let simStep = 0;
+      let scores = { players: 50, team: 50, rep: 50 };
+      const simContainer = document.getElementById('sim-container');
+      const clamp = (v) => Math.max(5, Math.min(100, v));
+
+      function renderSim() {
+        if (simStep < dilemmas.length) {
+          const d = dilemmas[simStep];
+          simContainer.innerHTML = `
+            <div class="text-xs font-bold uppercase tracking-wider text-tealAccent mb-2">${d.step}</div>
+            <h4 class="font-editorial text-xl font-bold text-ink mb-5">${d.question}</h4>
+            <div class="space-y-3">
+              ${d.options.map((opt, i) => `
+                <button type="button" data-opt="${i}" class="w-full text-left p-4 rounded-xl bg-paper hover:bg-obsidian hover:text-paper border border-ink/10 transition-all">
+                  <div class="font-semibold text-sm sm:text-base">${opt.text}</div>
+                  <div class="text-xs opacity-65 mt-1">${opt.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          simContainer.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const c = d.options[Number(btn.dataset.opt)];
+              scores.players = clamp(scores.players + c.players);
+              scores.team = clamp(scores.team + c.team);
+              scores.rep = clamp(scores.rep + c.rep);
+              simStep++;
+              renderSim();
+            });
+          });
+        } else {
+          let title = 'Компромиссный руководитель';
+          let text = 'Вы балансировали между инвесторами и людьми. Студия пережила релиз, но часть команды уже присматривает новое место.';
+          if (scores.team >= 75) {
+            title = 'Стабильная студия без кранчей';
+            text = 'Вы рискнули сроками и бонусами, но сохранили людей и репутацию. Следующую игру будет делать та же опытная команда.';
+          } else if (scores.team <= 35) {
+            title = 'Классический квартальный отчёт';
+            text = 'На бумаге расходы сокращены, но студия погрязла в скандалах. Ветераны уволились сразу после выхода игры.';
+          }
+
+          simContainer.innerHTML = `
+            <div class="bg-paper rounded-xl p-6 border border-ink/10">
+              <span class="text-xs font-bold uppercase tracking-widest text-carmine">Итог</span>
+              <h4 class="font-editorial text-2xl font-bold text-ink mt-1 mb-2">${title}</h4>
+              <p class="text-sm sm:text-base text-ink/80 leading-relaxed mb-6">${text}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-xl border border-ink/5">
+                  <div class="text-xs text-ink/55">Игроки</div>
+                  <div class="font-editorial text-2xl font-bold text-ink mt-1">${scores.players}%</div>
+                  <div class="w-full h-2 bg-ink/10 rounded-full mt-2 overflow-hidden"><div class="h-full bg-tealAccent" style="width:${scores.players}%"></div></div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-ink/5">
+                  <div class="text-xs text-ink/55">Команда</div>
+                  <div class="font-editorial text-2xl font-bold text-tealAccent mt-1">${scores.team}%</div>
+                  <div class="w-full h-2 bg-ink/10 rounded-full mt-2 overflow-hidden"><div class="h-full bg-tealAccent" style="width:${scores.team}%"></div></div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-ink/5">
+                  <div class="text-xs text-ink/55">Репутация</div>
+                  <div class="font-editorial text-2xl font-bold text-carmine mt-1">${scores.rep}%</div>
+                  <div class="w-full h-2 bg-ink/10 rounded-full mt-2 overflow-hidden"><div class="h-full bg-carmine" style="width:${scores.rep}%"></div></div>
+                </div>
+              </div>
+              <button type="button" id="sim-restart" class="px-5 py-2.5 rounded-full bg-obsidian text-paper text-xs font-semibold hover:bg-carmine transition-colors">
+                Пройти заново ↻
+              </button>
+            </div>
+          `;
+          document.getElementById('sim-restart').addEventListener('click', () => {
+            simStep = 0;
+            scores = { players: 50, team: 50, rep: 50 };
+            renderSim();
+          });
+        }
+      }
+      renderSim();
+    })();
+  </script>
+</body>
+</html>
